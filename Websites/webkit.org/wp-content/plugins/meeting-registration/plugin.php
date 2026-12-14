@@ -314,13 +314,22 @@ class WebKit_Meeting_Registration {
     public static function register_admin_page() {
         $pageslug = filter_input(INPUT_GET, 'page');
         $download = filter_input(INPUT_GET, 'download');
-        if ($pageslug == self::ADMIN_PAGE_SLUG && $download == "csv")
+        if ($pageslug == self::ADMIN_PAGE_SLUG && $download == "csv") {
+            if (!current_user_can('manage_options'))
+                wp_die(__('Sorry, you are not allowed to access this page.'), 403);
+            check_admin_referer('meeting-registration-download');
             self::download() && exit;
+        }
 
-        add_dashboard_page(__('Contributors Meeting'), __('Contributors Meeting'), 'read', self::ADMIN_PAGE_SLUG, ['WebKit_Meeting_Registration', 'admin_page']);
+        add_dashboard_page(__('Contributors Meeting'), __('Contributors Meeting'), 'manage_options', self::ADMIN_PAGE_SLUG, ['WebKit_Meeting_Registration', 'admin_page']);
     }
 
     public static function process_admin() {
+        if (empty($_POST))
+            return;
+
+        check_admin_referer('meeting-registration-admin');
+
         // Process form updates
         $posted_data = filter_input_array(INPUT_POST,  [
             'meeting_title' => FILTER_SANITIZE_STRING,
@@ -409,7 +418,6 @@ class WebKit_Meeting_Registration {
         $data = get_posts([
             self::MEETING_TAXONOMY => self::$current_meeting,
             'post_type'      => self::CUSTOM_POST_TYPE,
-            'author'         => $User->id,
             'posts_per_page' => -1
         ]);
 

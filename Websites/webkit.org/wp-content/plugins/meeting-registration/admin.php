@@ -44,12 +44,13 @@
     <h2><?php esc_html_e($current_meeting_term->name); ?></h2>
 
     <div class="tablenav top">
-        <a href="<?php echo admin_url('admin.php?page=' . WebKit_Meeting_Registration::ADMIN_PAGE_SLUG . '&download=csv'); ?>" class="button action">Download</a>
+        <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=' . WebKit_Meeting_Registration::ADMIN_PAGE_SLUG . '&download=csv'), 'meeting-registration-download'); ?>" class="button action">Download</a>
         <div class="tablenav-pages">
             <span class="displaying-num"><?php echo esc_html("$total $registration_label"); ?></span>
         </div>
     </div>
     <form action="" method="post">
+    <?php wp_nonce_field('meeting-registration-admin'); ?>
     <table class="wp-list-table widefat fixed striped table-view-list registrations">
         <thead>
             <tr>
