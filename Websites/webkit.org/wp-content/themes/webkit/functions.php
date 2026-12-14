@@ -578,7 +578,7 @@ class WebKit_Nightly_Survey {
             $response_count = 0;
             $total_responses = count($responses);
             foreach ($responses as $response => $votes) {
-                $response_rows .= '<tr><td class="score">' . intval($votes) . '</td><td class="response">' . stripslashes($response) . '</td></tr>';
+                $response_rows .= '<tr><td class="score">' . intval($votes) . '</td><td class="response">' . esc_html(stripslashes($response)) . '</td></tr>';
                 if ( ++$response_count >= $response_limit && $response_count < $total_responses) {
                     $response_rows .= '<tr><td class="score others">' . intval($total_responses - $response_limit) . '</td><td class="response others">more "other" responses</td></tr>';
                     break;

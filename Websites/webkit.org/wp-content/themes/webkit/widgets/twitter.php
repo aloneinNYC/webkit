@@ -38,10 +38,14 @@ class WebKitTwitterTileWidget extends WebKitPostTileWidget {
         if ( ! empty($Tweet->text) )
             $text = $Tweet->text;
 
+        // Escape tweet body first, then re-inject safe anchors for entity URLs.
+        $text = esc_html($text);
+
         // Expand URLs
         foreach ( $Tweet->entities->urls as $entry ) {
+            $url_token = esc_html($entry->url);
             $expanded = '<a href="' . esc_url($entry->expanded_url) . '">'
-                                 . $entry->display_url . '</a>';
+                                 . esc_html($entry->display_url) . '</a>';
 
             // Don't show webkit.org links, just change the tile to use the link in the tweet
             if ( preg_match('!webkit.org/.+?!', $entry->expanded_url) == 1 ) {
@@ -49,7 +53,7 @@ class WebKitTwitterTileWidget extends WebKitPostTileWidget {
                 $link = $entry->expanded_url;
             }
 
-            $text = str_replace($entry->url, $expanded, $text);
+            $text = str_replace($url_token, $expanded, $text);
         }
 
         $text = preg_replace('/RT @[^:]+:\s+/', '', $text, 1);
@@ -60,7 +64,7 @@ class WebKitTwitterTileWidget extends WebKitPostTileWidget {
 
             // Strip media links
             foreach ( $Tweet->entities->media as $entry ) {
-                $text = str_replace($entry->url, '', $text);
+                $text = str_replace(esc_html($entry->url), '', $text);
             }
         } else {
             $classes[] = 'text-only';

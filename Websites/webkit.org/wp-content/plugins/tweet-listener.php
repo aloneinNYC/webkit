@@ -29,7 +29,8 @@ class TweetListener {
 
     public function listen() {
 
-        if (!isset($_POST['token']) || $_POST['token'] != TWITTER_LISTENER_AUTH)
+        if (!defined('TWITTER_LISTENER_AUTH') || TWITTER_LISTENER_AUTH === ''
+            || !isset($_POST['token']) || !hash_equals((string) TWITTER_LISTENER_AUTH, (string) $_POST['token']))
             wp_die();
 
         $defaults = array(
@@ -39,7 +40,13 @@ class TweetListener {
             'created' => '',
             'embed' => ''
         );
-        $data = array_merge($defaults, $_POST);
+        $allowed = array_intersect_key($_POST, $defaults);
+        $data = array_merge($defaults, $allowed);
+        $data['text'] = sanitize_text_field($data['text']);
+        $data['username'] = sanitize_text_field($data['username']);
+        $data['link'] = esc_url_raw($data['link']);
+        $data['created'] = sanitize_text_field($data['created']);
+        $data['embed'] = wp_kses_post($data['embed']);
 
         update_option(self::DATA_KEY, $data);
         wp_die();
