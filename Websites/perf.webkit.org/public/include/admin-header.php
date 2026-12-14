@@ -32,8 +32,34 @@ require_once('manifest-generator.php');
 <?php
 
 function notice($message) {
-    echo "<p class='notice'>$message</p>";
+    echo "<p class='notice'>" . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . "</p>";
 }
+
+function reject_cross_origin_post() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST')
+        return;
+    $host = array_get($_SERVER, 'HTTP_HOST');
+    if (!$host)
+        return;
+    $origin = array_get($_SERVER, 'HTTP_ORIGIN');
+    $referer = array_get($_SERVER, 'HTTP_REFERER');
+    $expected = (array_get($_SERVER, 'HTTPS') ? 'https://' : 'http://') . $host;
+    if ($origin) {
+        if (stripos($origin, $expected) !== 0) {
+            header('HTTP/1.1 403 Forbidden');
+            notice('Cross-origin POST rejected.');
+            exit;
+        }
+        return;
+    }
+    if ($referer && stripos($referer, $expected) !== 0) {
+        header('HTTP/1.1 403 Forbidden');
+        notice('Cross-origin POST rejected.');
+        exit;
+    }
+}
+
+reject_cross_origin_post();
 
 $db = new Database;
 if (!$db->connect()) {

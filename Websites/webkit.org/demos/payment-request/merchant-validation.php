@@ -57,7 +57,25 @@ if (!isset($URLcomponents['scheme']) || !isset($URLcomponents['host']))
 if ('https' !== strtolower($URLcomponents['scheme']))
     die('The validation URL scheme is not valid.');
 $validationHost = strtolower($URLcomponents['host']);
-if (!('apple.com' === $validationHost || '.apple.com' === substr($validationHost, -10)))
+// Only allow Apple Pay payment gateway hosts, not arbitrary *.apple.com (SSRF with client cert).
+$allowedValidationHosts = [
+    'apple-pay-gateway.apple.com',
+    'apple-pay-gateway-nc-pod1.apple.com',
+    'apple-pay-gateway-nc-pod2.apple.com',
+    'apple-pay-gateway-nc-pod3.apple.com',
+    'apple-pay-gateway-nc-pod4.apple.com',
+    'apple-pay-gateway-nc-pod5.apple.com',
+    'apple-pay-gateway-pr-pod1.apple.com',
+    'apple-pay-gateway-pr-pod2.apple.com',
+    'apple-pay-gateway-pr-pod3.apple.com',
+    'apple-pay-gateway-pr-pod4.apple.com',
+    'apple-pay-gateway-pr-pod5.apple.com',
+    'apple-pay-gateway-cert.apple.com',
+    'cn-apple-pay-gateway.apple.com',
+];
+$isAllowedHost = in_array($validationHost, $allowedValidationHosts, true)
+    || (bool) preg_match('/^apple-pay-gateway(-[a-z0-9]+)*\.apple\.com$/', $validationHost);
+if (!$isAllowedHost)
     die('The validation URL host is not valid.');
 
 $merchantIdentifier = isset($postedData['merchantIdentifier']) ? $postedData['merchantIdentifier'] : MERCHANT_IDENTIFIER;
